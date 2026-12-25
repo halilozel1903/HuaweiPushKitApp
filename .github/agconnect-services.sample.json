@@ -1,0 +1,12 @@
+{
+  "client": {
+    "cp_id": "100000000000000000",
+    "product_id": "100000000000000000",
+    "client_id": "100000000000000000",
+    "client_secret": "SAMPLE",
+    "app_id": "100000000",
+    "package_name": "com.halil.ozel.huaweipushkitapp",
+    "api_key": "SAMPLE"
+  },
+  "configuration_version": "3.0"
+}
