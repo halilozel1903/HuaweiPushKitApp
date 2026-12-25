@@ -1,193 +1,109 @@
-## Huawei Push Kit 🛠
+# Huawei Push Kit App
 
-Hello everyone, Today we will learn Huawei Push Kit.
+[![CI](https://github.com/halilozel1903/HuaweiPushKitApp/actions/workflows/ci.yml/badge.svg)](https://github.com/halilozel1903/HuaweiPushKitApp/actions/workflows/ci.yml)
+![Kotlin 2.5](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
+![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)
+![Push Kit 6.13](https://img.shields.io/badge/HMS%20Push%20Kit-6.13-C7000B?logo=huawei&logoColor=white)
 
-**Note** : Used within the Huawei Map Kit application. Similar steps exist.
+A step by step example of [HUAWEI Push Kit](https://developer.huawei.com/consumer/en/hms/huawei-pushkit/) in Kotlin: an app that receives notifications on phones without Google services, and a command line tool that sends them.
 
-https://github.com/halilozel1903/HuaweiMapKitApp
+![A console or a server sends messages through Push Kit to Android, iOS and the web](photos/huawei-push-kit-doc.jpeg)
 
-## What is Huawei Push Kit ⁉️
+| A notification arrives | In the notification shade |
+| :---: | :---: |
+| <img src="photos/huaweiPushScreen1.png" width="240" alt="The notification appears over the app"> | <img src="photos/huaweiPushScreen2.png" width="240" alt="The notification in the notification shade"> |
 
-![Huawei](https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huawei-push-kit-doc.jpeg)
+The pictures are from the first version, on a phone with HMS Core. The app's screen has more on it today.
 
-**HUAWEI Push Kit** is a messaging service provided for you. It establishes a messaging channel from the cloud to devices. By integrating Push Kit, you can send messages to your apps on users' devices in real time. This helps you maintain closer ties with users and increases user awareness of and engagement with your apps. The following figure shows the process of sending messages from the cloud to devices.
+## What the app does
 
-Currently, Push Kit has been supported in mobile phones, tablets, HUAWEI Vision, HUAWEI Watch, and Volvo and Dongfeng Sokon head units.
+- **Token**: asks Push Kit for the address of this phone, shows it and can delete it again
+- **Topics**: subscribes to a topic, so that one message reaches every phone that did the same
+- **Delivery**: turns push messages off and on
+- **Messages**: lists what has arrived, also when the notification is long gone
 
-For more : https://developer.huawei.com/consumer/en/doc/development/HMSCore-Guides/android-sdk-introduction-0000001050158633
+[`MainActivity`](app/src/main/java/com/halil/ozel/huaweipushkitapp/MainActivity.kt) has the requests. [`HuaweiPushService`](app/src/main/java/com/halil/ozel/huaweipushkitapp/HuaweiPushService.kt) receives the messages:
 
-## How to use Huawei Push Kit 📌
+| Message | What happens |
+| --- | --- |
+| Notification message, app in the background | Push Kit shows it |
+| Notification message, app on the screen | The service gets it and shows it |
+| Data message | The service always gets it and decides. `channel_id` picks one of the two channels of the app. |
 
-You can follow the steps in this blog post.
+## Set it up
 
-The steps we need to integrate for **Push Kit** are as follows.
+You need a phone with HMS Core and a free Huawei developer account. The app builds without the steps below, but Huawei gives it no token until it belongs to a project.
 
-- We activate Push Kit from the Manage API section
+**1. Create a project and an app** in [AppGallery Connect](https://developer.huawei.com/consumer/en/service/josp/agc/index.html). [HuaweiMapKitApp](https://github.com/halilozel1903/HuaweiMapKitApp#set-it-up) shows these steps with pictures. Use a package name of your own, and put the same one into `applicationId` in [`app/build.gradle`](app/build.gradle).
 
-![PushKitIntegration](https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huawei-push-kit.png)
+**2. Turn on Push Kit** under **Manage APIs**, and then again on the page of Push Kit.
 
-- We are making Push Kit integrations.
+<img src="photos/huawei-push-kit.png" width="600" alt="The switch of Push Kit is on">
 
-![PushKitEnable](https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huawei-push-kit-enable.png)
+**3. Choose where the data is stored.** The command line tool uses Germany unless you say otherwise.
 
-- We choose Germany from the data storage location section.
+<img src="photos/huawei-push-kit-location.png" width="600" alt="Germany as the data storage location">
 
-![PushKitLocation](https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huawei-push-kit-location.png)
-
-- We fill in the fields below for the notification example.
-
-![PushKitLocation](https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huawei-push-kit-sample.png)
-
-- When we click the test effect button, it will ask us for tokens.
-
-In this step, we will be able to learn the token value we need when we integrate the Push Kit into the application.
-
-- Push Kit added in **build.gradle(:app)**
-
- ```kotlin
- implementation 'com.huawei.hms:push:6.13.0.301'
- ```
-
-
-- We create a function in Main Activity. We define an instance to get the token value.
-
-```kotlin
-       private fun getToken() {
-           object : Thread() {
-               override fun run() {
-                   try {
-                       val appId = AGConnectOptionsBuilder().build(this@MainActivity)
-                           .getString("client/app_id")
-                       val token = HmsInstanceId.getInstance(this@MainActivity)
-                           .getToken(appId, "HCM")
-                       Log.i("PUSH", "getToken() token: $token")
-                   } catch (e: ApiException) {
-                       Log.e("PUSH", "getToken() failure: ${e.message}")
-                   }
-               }
-           }.start()
-       }
-```
-
-Run the application. The token value is displayed in the log section.
-
-![HuaweiPushKToken](https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huaweiPushKitToken.png)
-
-
-Put this token value in the field in the Push Kit test.
-
-![HuaweiPushTest](https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huawei-push-kit-test.png)
-
-
-It will test the application with Cloud Debugging.You can run the application by following the below document.
-
-https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-clouddebug-realtimedebug
-
-
-We have done all the necessary actions. Congratulations 🥳 You have developed the first Huawei Push Kit application.
-
-<img src="https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huawei-push-kit-screen.png" width="300" />
-
-
-## On the device 📱
-
-The main screen uses the Push Kit client APIs, not only a log line.
-
-- **Token.** Refresh calls `HmsInstanceId.getToken`. Delete calls `deleteToken`. `HuaweiPushService.onNewToken` writes the new token into the screen when HMS Core rotates it.
-- **Topics.** Subscribe and unsubscribe use `HmsMessaging`. The default topic is `weather`. Names may contain letters, digits, and `-_.~%`.
-- **Delivery.** Turn push on and turn push off call `turnOnPush` and `turnOffPush`.
-- **Messages.** A data message with `channel_id` `channel_1` uses the high-importance channel. Any other channel id uses the low-importance channel. The app posts that notification when notification permission is granted, and keeps the latest messages on screen. A notification message that arrives while the app is in the foreground is shown the same way, because Push Kit does not display it automatically then.
-
-Allow notifications when the system asks. Copy the token from the screen into the CLI or Postman. Subscribe to `weather` before sending a topic message.
-
-## Push Kit CLI ⌨️
-
-`push-cli` sends the same requests as the Postman collection: an OAuth access token, a notification, a data message, or a message to a topic. The data message uses `title`, `text`, and `channel_id`, which `HuaweiPushService` reads. `topic` with `--body` sends a notification to every subscribed device. `topic` with `--text` sends a data message to that topic instead. The default region is Germany, matching the data storage location chosen for this sample. `--region china` uses the host in the Postman collection.
-
-Do not commit the app secret or a device token. Pass them as flags or environment variables (`HUAWEI_APP_ID`, `HUAWEI_APP_SECRET`, `HUAWEI_PUSH_TOKEN`).
+**4. Add the fingerprint of your signing key** to the app information. This prints the SHA-256 of the debug key:
 
 ```bash
-./gradlew :push-cli:run --args="--help"
-./gradlew :push-cli:run --args="token --app-id YOUR_APP_ID --app-secret YOUR_APP_SECRET"
-./gradlew :push-cli:run --args="notify --app-id YOUR_APP_ID --app-secret YOUR_APP_SECRET --push-token YOUR_PUSH_TOKEN --title Hi --body Hello"
-./gradlew :push-cli:run --args="data --app-id YOUR_APP_ID --app-secret YOUR_APP_SECRET --push-token YOUR_PUSH_TOKEN --title Hi --text Hello --channel channel_1"
-./gradlew :push-cli:run --args="topic --app-id YOUR_APP_ID --app-secret YOUR_APP_SECRET --topic weather --title Hi --text Hello"
+./gradlew :app:signingReport
 ```
 
-`--validate-only` asks Push Kit to check the message without delivering it. `./gradlew :push-cli:test` runs the local checks.
+**5. Download `agconnect-services.json`** from the same page into the `app` folder. It holds the secrets of your project and is in `.gitignore`, so it stays on your computer.
 
-## Testing with Postman 📨
+**6. Run the app**, allow notifications and tap **Refresh token**:
 
-You can test the application with Postman by following the steps below.
-
-- Download the json file located in the url below.
-
-https://gist.github.com/halilozel1903/a9bc9c09bd00ac490fbb26d4ffeefa38
-
-- Open Postman. Import the file. (Postman -> file -> import)
-After you import, we can send 3 requests
-
-<img src="https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huaweiPushKitPostman.png" width="300" />
-
-- Replace the **app_id** and **app_secret** values in the body with the App ID and App secret values on the application home page of the Huawei Console. Replace the fields in the image below with the values in your own project.
-
-![huaweiPushGallery](https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huaweiPushGallery.png)
-
-
-- Change the **app_id** value in the link in the Send notification and Send data message files with the App ID on the application page in the console.
-
-- Open the Send notification and Send data message files and replace the **push_token** part in the Body with the token we get from the application logs.
-
-![PushKitToken](https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huaweiPushToken.png)
-
-- Open the Get access token file and click the Send button to **get access token**. The access token is valid for 3600 seconds and you need to renew it later.
-
-![huaweiPushAccessToken](https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huaweiPushAccessToken.png)
-
-- Open the Send notification and Send data message file and replace the access_token part in Authorization with the access token we got in before step. Don't forget to delete this characters \  in the access token.
-
-![huaweiPushSend](https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huaweiPushSend.png)
-
-When we follow the steps above and make a request, we will have successfully seen our notifications on the screen.
-
-<img src="https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huaweiPushScreen2.png" width="300" /> <img src="https://github.com/halilozel1903/HuaweiPushKitApp/blob/master/photos/huaweiPushScreen1.png" width="300" />
-
-
-## Recourses 📚
-
-1. https://developer.huawei.com/consumer/en/codelab/HMSPushKit/
-
-2. https://developer.huawei.com/consumer/en/hms/huawei-pushkit/
-
-3. https://developer.huawei.com/consumer/en/doc/development/HMS-Guides/push-console
-
-## Donation 💸
-
-If this project help 💁 you to develop, you can give me a cup of coffee. ☕
-
-[!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/halilozel1903)
-
-## License ℹ️
+```bash
+git clone https://github.com/halilozel1903/HuaweiPushKitApp.git
+cd HuaweiPushKitApp
+./gradlew installDebug
 ```
-MIT License
 
-Copyright (c) 2022 Halil OZEL
+## Send a message
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+### From the console
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+On the page of Push Kit, write a notification and choose **Test effect**. It asks for the token that the app shows.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+<img src="photos/huawei-push-kit-sample.png" width="600" alt="Writing a notification in the console">
+
+### From the command line
+
+`push-cli` uses the server API of Push Kit. Put the values of your project into environment variables, so that they don't end up in the history of your shell or in a file:
+
+```bash
+export HUAWEI_APP_ID=...
+export HUAWEI_APP_SECRET=...
+export HUAWEI_PUSH_TOKEN=...
+
+./gradlew -q :push-cli:run --args="notify --title Hi --body Hello"
+./gradlew -q :push-cli:run --args="data --title Hi --text Hello --channel channel_1"
+./gradlew -q :push-cli:run --args="topic --topic weather --title Rain --text 'Take an umbrella'"
 ```
+
+| Command | Sends |
+| --- | --- |
+| `notify` | a notification message to one phone |
+| `data` | a data message to one phone |
+| `topic` | either of them to all subscribers: a notification with `--body`, data with `--text` |
+| `token` | nothing. It prints an access token for your own requests. |
+
+`--validate-only` checks a message without delivering it, and `--region china` switches the server. `./gradlew :push-cli:test` runs the tests, which need no account.
+
+### With Postman
+
+The same three requests are in [this Postman collection](https://gist.github.com/halilozel1903/a9bc9c09bd00ac490fbb26d4ffeefa38). Fill in your app ID, secret and token.
+
+## More
+
+- [Push Kit documentation](https://developer.huawei.com/consumer/en/doc/development/HMSCore-Guides/android-sdk-introduction-0000001050158633)
+- [Push Kit codelab](https://developer.huawei.com/consumer/en/codelab/HMSPushKit/)
+
+## Support
+
+If this project helped you, you can [buy me a coffee](https://www.buymeacoffee.com/halilozel1903).
+
+## License
+
+MIT, see [LICENSE](LICENSE).

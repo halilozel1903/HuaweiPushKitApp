@@ -18,7 +18,8 @@ class PushStore(context: Context) {
         prefs.edit().remove(KEY_TOKEN).apply()
     }
 
-    fun addMessage(kind: String, channelId: String, title: String, body: String) {
+    /** Messages can arrive at the same time, so only one is added at once. */
+    fun addMessage(kind: String, channelId: String, title: String, body: String): Unit = synchronized(lock) {
         val existing = JSONArray(prefs.getString(KEY_MESSAGES, "[]"))
         val next = JSONArray()
         next.put(
@@ -66,6 +67,7 @@ class PushStore(context: Context) {
         const val PREFS = "push_kit"
         const val KEY_TOKEN = "token"
         const val KEY_MESSAGES = "messages"
+        private val lock = Any()
         private const val MAX_MESSAGES = 30
     }
 }

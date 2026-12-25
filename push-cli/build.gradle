@@ -1,5 +1,7 @@
-apply plugin: 'org.jetbrains.kotlin.jvm'
-apply plugin: 'application'
+plugins {
+    id 'org.jetbrains.kotlin.jvm'
+    id 'application'
+}
 
 application {
     mainClass = 'com.halil.ozel.huaweipushkitapp.cli.PushCliKt'
@@ -10,10 +12,14 @@ java {
     targetCompatibility = JavaVersion.VERSION_17
 }
 
-tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+kotlin {
     compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+tasks.named('run') {
+    jvmArgs '-Dstdout.encoding=UTF-8'
 }
 
 dependencies {
