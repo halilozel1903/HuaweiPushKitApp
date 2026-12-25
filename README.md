@@ -9,11 +9,11 @@ A step by step example of [HUAWEI Push Kit](https://developer.huawei.com/consume
 
 ![A console or a server sends messages through Push Kit to Android, iOS and the web](photos/huawei-push-kit-doc.jpeg)
 
-| A notification arrives | In the notification shade |
-| :---: | :---: |
-| <img src="photos/huaweiPushScreen1.png" width="240" alt="The notification appears over the app"> | <img src="photos/huaweiPushScreen2.png" width="240" alt="The notification in the notification shade"> |
+| The app | A notification arrives | In the notification shade |
+| :---: | :---: | :---: |
+| <img src="photos/app.png" width="240" alt="Buttons for the token, a topic and push messages"> | <img src="photos/huaweiPushScreen1.png" width="240" alt="The notification appears over the app"> | <img src="photos/huaweiPushScreen2.png" width="240" alt="The notification in the notification shade"> |
 
-The pictures are from the first version, on a phone with HMS Core. The app's screen has more on it today.
+The app on the left is today's version. The notifications are from the first version, on a phone with HMS Core.
 
 ## What the app does
 
